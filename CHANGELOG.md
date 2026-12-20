@@ -10,7 +10,7 @@ Base: upstream Meld 1.0.3. Changes in this fork:
 - Prototype native MA casting with Meld's existing audio proxy, finite-track playback, playback controls and queue ownership checks.
 - Separate Android application ID and release versioning.
 - Point the Android updater exclusively to signed Meld Connect releases; no upstream or nightly updates.
-- Add a manually triggered signed build and draft release workflow. The signature and checksum are verified before packaging.
+- Add a manually triggered signed build and draft release workflow. Build and signing are separate jobs; signing uses the dedicated PKCS#12 key and verifies the exact certificate using the Android APK verifier rather than parsing tool output. The signed APK includes a SHA-256 checksum.
 - Add a branch-specific Android preview build workflow, with APK upload before the separate updater test step.
 - Keep signing isolated from the test dependency download; only prepare unpublished signed candidates until tests and real-device checks pass. Disable build scans and configuration-cache persistence for signing.
 - Fix the first CI build by moving connection strings to the shared catalog used by Android.

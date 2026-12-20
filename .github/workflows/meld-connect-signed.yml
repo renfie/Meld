@@ -8,12 +8,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  signed:
+  build:
     if: github.ref == 'refs/heads/meld-connect' && github.repository == 'renfie/Meld'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    permissions:
-      contents: write
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -24,14 +22,56 @@ jobs:
       - name: Prepare CI Gradle
         uses: ./.github/actions/prepare-ci-gradle
         with:
-          cache-scope: meld-connect-signed
-          cache-read-only: 'true'
+          cache-scope: meld-connect-release-build
           persist-configuration-cache: 'false'
       - name: Setup Android
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
         with:
           packages: platform-tools
-      - name: Build and verify signed APK
+      - name: Build unsigned release APK (no signing secrets)
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset KEYSTORE_PATH KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD
+          ./gradlew :androidApp:assembleStandardRelease --no-daemon --no-configuration-cache --no-scan "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Pmetrolist.sourceRevision=
+          mapfile -t apks < <(find androidApp/build/outputs/apk/standard/release -maxdepth 1 -name '*.apk' -type f)
+          [[ "${#apks[@]}" -eq 1 ]] || { echo "::error::Expected exactly one universal APK"; exit 1; }
+          mkdir -p unsigned
+          cp "${apks[0]}" unsigned/Meld-Connect-unsigned.apk
+      - name: Upload intermediate unsigned APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Meld-Connect-unsigned
+          path: unsigned/Meld-Connect-unsigned.apk
+          if-no-files-found: error
+          retention-days: 2
+
+  signed:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Set up JDK
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Setup Android signing tools
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: build-tools;37.0.0
+      - name: Download unsigned build from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Meld-Connect-unsigned
+          path: unsigned
+      - name: Sign APK and verify exact certificate
         shell: bash
         env:
           SIGNING_KEYSTORE_B64: ${{ secrets.MELD_CONNECT_KEYSTORE_B64 }}
@@ -43,25 +83,21 @@ jobs:
             echo "::error::Set MELD_CONNECT_KEYSTORE_B64 and MELD_CONNECT_SIGNING_PASSWORD in repository Actions secrets."
             exit 1
           fi
-          export KEYSTORE_PATH="$(mktemp --suffix=.p12)"
-          trap 'rm -f "$KEYSTORE_PATH"' EXIT
-          printf '%s' "$SIGNING_KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          printf '%s' "$SIGNING_KEYSTORE_B64" | base64 --decode > "$work/meld-connect.p12"
           unset SIGNING_KEYSTORE_B64
-          export KEY_ALIAS=meld-connect
-          export KEY_PASSWORD="$KEYSTORE_PASSWORD"
-          expected="$(keytool -exportcert -alias "$KEY_ALIAS" -keystore "$KEYSTORE_PATH" -storepass:env KEYSTORE_PASSWORD | sha256sum | cut -d' ' -f1)"
-          ./gradlew :androidApp:assembleStandardRelease --no-daemon --no-configuration-cache --no-scan "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Pmetrolist.sourceRevision=
-          mapfile -t apks < <(find androidApp/build/outputs/apk/standard/release -maxdepth 1 -name '*.apk' -type f)
-          [[ "${#apks[@]}" -eq 1 ]] || { echo "::error::Expected exactly one universal APK"; exit 1; }
-          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
-          [[ -x "$apksigner" ]]
-          result="$("$apksigner" verify --verbose --print-certs "${apks[0]}")"
-          actual="$(printf '%s\n' "$result" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
-          [[ "${actual,,}" == "$expected" ]] || { echo "::error::APK signing certificate differs from dedicated keystore"; exit 1; }
+          keytool -exportcert -alias meld-connect -storetype PKCS12 -keystore "$work/meld-connect.p12" -storepass:env KEYSTORE_PASSWORD -file "$work/expected.der"
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          [[ -x "$tools/apksigner" && -x "$tools/zipalign" && -f "$tools/lib/apksigner.jar" ]]
           mkdir -p dist
-          cp "${apks[0]}" dist/Meld-Connect.apk
+          "$tools/zipalign" -P 16 -f 4 unsigned/Meld-Connect-unsigned.apk "$work/aligned.apk"
+          "$tools/apksigner" sign --ks "$work/meld-connect.p12" --ks-type PKCS12 --ks-key-alias meld-connect --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false --out dist/Meld-Connect.apk "$work/aligned.apk"
+          unset KEYSTORE_PASSWORD
+          "$tools/zipalign" -c -P 16 4 dist/Meld-Connect.apk
+          "$tools/apksigner" verify --verbose --print-certs dist/Meld-Connect.apk
+          java --class-path "$tools/lib/apksigner.jar" .github/scripts/VerifyMeldConnectApk.java dist/Meld-Connect.apk "$work/expected.der"
           ( cd dist && sha256sum Meld-Connect.apk > Meld-Connect.apk.sha256 )
-          echo "Verified APK signature (certificate SHA-256: $expected)"
       - name: Upload signed APK for testing
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
