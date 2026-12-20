@@ -8,6 +8,7 @@ enum class CastProtocol {
     GOOGLE_CAST,
     DLNA,
     SONOS,
+    MUSIC_ASSISTANT,
 }
 
 data class CastDevice(

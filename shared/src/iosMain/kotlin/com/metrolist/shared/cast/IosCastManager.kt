@@ -318,6 +318,7 @@ internal class IosCastManager(
                             CastProtocol.FCAST -> FcastSession(scope, device.host, device.port, BuildConfig.APP_VERSION)
                             CastProtocol.GOOGLE_CAST -> GoogleCastSession(scope, device.host, device.port)
                             CastProtocol.DLNA, CastProtocol.SONOS -> IosDlnaSession(scope, requireNotNull(device.endpoint))
+                            CastProtocol.MUSIC_ASSISTANT -> error("Music Assistant is not available on iOS yet")
                         }
                 }
                 activeDeviceId = device.id

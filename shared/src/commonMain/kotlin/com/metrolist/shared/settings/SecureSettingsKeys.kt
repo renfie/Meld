@@ -39,6 +39,7 @@ internal val secureSettingsKeys =
         "listenTogetherCustomServers",
         "listenTogetherServerMetadata",
         "deviceConnectPairedDevices",
+        "musicAssistantToken",
         RemoteApiClientsKey,
         "listenTogetherPairedRoomCode",
         "spotifySession",

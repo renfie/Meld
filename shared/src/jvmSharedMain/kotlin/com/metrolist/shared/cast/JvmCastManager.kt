@@ -143,7 +143,10 @@ class JvmCastManager(
                         )
                         if (discovering.get()) showError(error)
                     }
-                    discoverRenderers(sonosLocations, generation)
+                    coroutineScope {
+                        launch { discoverMusicAssistant(generation) }
+                        discoverRenderers(sonosLocations, generation)
+                    }
                 } finally {
                     withContext(NonCancellable + Dispatchers.IO) { mdnsDiscovery?.stop() }
                 }
@@ -219,6 +222,7 @@ class JvmCastManager(
                                     CastProtocol.FCAST -> FcastSession(scope, receiverAddress, device.port, appVersion)
                                     CastProtocol.GOOGLE_CAST -> GoogleCastSession(scope, receiverAddress, device.port)
                                     CastProtocol.DLNA, CastProtocol.SONOS -> DlnaSession(scope, requireNotNull(device.endpoint))
+                                    CastProtocol.MUSIC_ASSISTANT -> MusicAssistantCastSession(scope, MusicAssistantApi(settings.musicAssistantUrl, settings.musicAssistantToken, settings.musicAssistantStreamHost), device)
                                 }
                             session = nextSession
                             nextProxy to nextSession
@@ -734,6 +738,26 @@ class JvmCastManager(
             if (generation != discoveryGeneration.get()) return
             devicesById.remove(id)
             publishDevices()
+        }
+    }
+
+    private suspend fun discoverMusicAssistant(generation: Long) {
+        while (discovering.get()) {
+            val devices = try {
+                if (settings.musicAssistantUrl.isBlank() || settings.musicAssistantToken.isBlank()) emptyList()
+                else MusicAssistantApi(settings.musicAssistantUrl, settings.musicAssistantToken, settings.musicAssistantStreamHost).devices()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emptyList()
+            }
+            synchronized(devicesLock) {
+                if (generation != discoveryGeneration.get()) return
+                devicesById.entries.removeAll { it.value.protocol == CastProtocol.MUSIC_ASSISTANT }
+                devices.forEach { devicesById[it.id] = it }
+                publishDevices()
+            }
+            delay(10_000)
         }
     }
 

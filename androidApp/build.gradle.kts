@@ -279,7 +279,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.meld.app"
+        applicationId = "com.meld.connect"
         minSdk = 24
         targetSdk = 37
         versionCode = 41
@@ -289,7 +289,7 @@ android {
         vectorDrawables.useSupportLibrary = true
 
         buildConfigField("Long", "DISCORD_APP_ID", "1577777194028114022L")
-        buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+        buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
@@ -334,7 +334,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "@string/app_name"
+            manifestPlaceholders["appLabel"] = "Meld Connect"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
@@ -351,7 +351,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appLabel"] = "@string/app_name_debug"
+            manifestPlaceholders["appLabel"] = "Meld Connect (Preview)"
         }
     }
 

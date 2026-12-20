@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mass_connect_description">Connect to Music Assistant once to show its players in the cast menu. Use a trusted HTTPS endpoint and a token from your Music Assistant profile.</string>
+    <string name="mass_connect_url">Music Assistant HTTPS address</string>
+    <string name="mass_connect_host">Server LAN IP (optional)</string>
+    <string name="mass_connect_token">Access token</string>
+    <string name="mass_connect_save">Connect</string>
+    <string name="mass_connect_forget">Remove connection</string>
+    <string name="mass_connect_failed">Connection failed. Check HTTPS, server address and access token.</string>
+    <string name="mass_connect_checking">Checking connection…</string>
+</resources>

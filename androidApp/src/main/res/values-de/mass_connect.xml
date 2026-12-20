@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mass_connect_description">Verbinde Music Assistant einmalig, um seine Geräte im Cast-Menü anzuzeigen. Nutze eine vertrauenswürdige HTTPS-Adresse und einen Zugriffstoken aus deinem Music-Assistant-Profil.</string>
+    <string name="mass_connect_url">Music-Assistant-HTTPS-Adresse</string>
+    <string name="mass_connect_host">Server-LAN-IP (optional)</string>
+    <string name="mass_connect_token">Zugriffstoken</string>
+    <string name="mass_connect_save">Verbinden</string>
+    <string name="mass_connect_forget">Verbindung entfernen</string>
+    <string name="mass_connect_failed">Verbindung fehlgeschlagen. Prüfe HTTPS, Serveradresse und Zugriffstoken.</string>
+    <string name="mass_connect_checking">Verbindung wird geprüft…</string>
+</resources>

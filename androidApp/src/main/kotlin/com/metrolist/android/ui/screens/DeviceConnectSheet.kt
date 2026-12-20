@@ -11,7 +11,13 @@ package com.metrolist.android.ui.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.SheetValue
@@ -25,6 +31,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.res.stringResource
+import com.metrolist.android.R
+import com.metrolist.shared.cast.MusicAssistantApi
+import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.playback.LocalPlayerConnection
@@ -54,6 +65,7 @@ fun PlayerDeviceConnectSheet(
         if (Settings.shared.castEnabled) playerConnection?.startCastDiscovery()
         onStopOrDispose { playerConnection?.stopCastDiscovery() }
     }
+    var configureMusicAssistant by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val manager = AndroidDeviceConnect.manager
     val state by manager.state.collectAsState()
@@ -101,8 +113,91 @@ fun PlayerDeviceConnectSheet(
             onClose = onDismissRequest,
             permissionRequired = !permissionGranted && requiredPermission != null,
             onOpenIntegrations = onNavigateToIntegrations,
+            onConfigureMusicAssistant = { configureMusicAssistant = true },
         )
     }
+    if (configureMusicAssistant) {
+        MusicAssistantSetupDialog(
+            onDismiss = { configureMusicAssistant = false },
+            onChanged = {
+                configureMusicAssistant = false
+                playerConnection?.stopCastDiscovery()
+                playerConnection?.startCastDiscovery()
+            },
+        )
+    }
+}
+
+@Composable
+private fun MusicAssistantSetupDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var url by remember { mutableStateOf(Settings.shared.musicAssistantUrl) }
+    var host by remember { mutableStateOf(Settings.shared.musicAssistantStreamHost) }
+    var token by remember { mutableStateOf(Settings.shared.musicAssistantToken) }
+    var busy by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        title = { Text("Music Assistant") },
+        text = {
+            Column {
+                Text(stringResource(R.string.mass_connect_description))
+                OutlinedTextField(
+                    value = url, onValueChange = { url = it; failed = false },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text(stringResource(R.string.mass_connect_url)) },
+                    enabled = !busy,
+                )
+                OutlinedTextField(
+                    value = host, onValueChange = { host = it; failed = false },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text(stringResource(R.string.mass_connect_host)) },
+                    enabled = !busy,
+                )
+                OutlinedTextField(
+                    value = token, onValueChange = { token = it; failed = false },
+                    modifier = Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text(stringResource(R.string.mass_connect_token)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    enabled = !busy,
+                )
+                if (failed) Text(stringResource(R.string.mass_connect_failed))
+                if (busy) Text(stringResource(R.string.mass_connect_checking))
+                if (!busy && Settings.shared.musicAssistantToken.isNotBlank()) {
+                    TextButton(onClick = {
+                        Settings.shared.musicAssistantToken = ""
+                        Settings.shared.musicAssistantUrl = ""
+                        Settings.shared.musicAssistantStreamHost = ""
+                        onChanged()
+                    }) { Text(stringResource(R.string.mass_connect_forget)) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !busy && url.isNotBlank() && token.isNotBlank(),
+                onClick = {
+                    busy = true
+                    scope.launch {
+                        try {
+                            MusicAssistantApi(url.trim(), token.trim(), host.trim()).devices()
+                            Settings.shared.musicAssistantUrl = url.trim()
+                            Settings.shared.musicAssistantStreamHost = host.trim()
+                            Settings.shared.musicAssistantToken = token.trim()
+                            onChanged()
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            failed = true
+                        } finally {
+                            busy = false
+                        }
+                    }
+                },
+            ) { Text(stringResource(R.string.mass_connect_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(android.R.string.cancel)) } },
+    )
 }
 
 @Composable

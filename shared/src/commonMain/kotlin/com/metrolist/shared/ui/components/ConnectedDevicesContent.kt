@@ -87,6 +87,7 @@ fun ConnectedDevicesContent(
     permissionRequired: Boolean = false,
     onOpenIntegrations: (() -> Unit)? = null,
     closeButtonModifier: Modifier = Modifier,
+    onConfigureMusicAssistant: (() -> Unit)? = null,
 ) {
     val activeCast = castState.device.takeIf { Settings.shared.castEnabled && castState.status != CastConnectionStatus.DISCONNECTED }
     val availableCast = devices.filter { Settings.shared.castEnabled && it.id != activeCast?.id }
@@ -103,6 +104,9 @@ fun ConnectedDevicesContent(
             title = stringResource(Res.string.connected_devices),
             actions = { SheetCloseButton(onClick = onClose, modifier = closeButtonModifier) },
         )
+        if (onConfigureMusicAssistant != null && Settings.shared.castEnabled) {
+            TextButton(onClick = onConfigureMusicAssistant) { Text("Music Assistant") }
+        }
         if (empty) {
             Column(
                 Modifier.fillMaxWidth().padding(vertical = 20.dp),

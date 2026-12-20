@@ -177,12 +177,13 @@ fun CastDeviceDialog(
 
 @Composable
 internal fun protocolName(protocol: CastProtocol): String =
-    stringResource(
+    if (protocol == CastProtocol.MUSIC_ASSISTANT) "Music Assistant" else stringResource(
         when (protocol) {
             CastProtocol.FCAST -> Res.string.fcast
             CastProtocol.GOOGLE_CAST -> Res.string.google_cast
             CastProtocol.DLNA -> Res.string.dlna
             CastProtocol.SONOS -> Res.string.sonos
+            CastProtocol.MUSIC_ASSISTANT -> error("Handled above")
         },
     )
 
