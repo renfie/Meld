@@ -10,6 +10,7 @@
 - Increase the Android version code to 101; preserve the same application ID, signing key and independent updater channel.
 - Automatically prepare a signed draft after a successful preview for a new version on the trusted development branch; verify and pin the tested revision, skip existing or older release versions, and keep publication manual.
 - Document the first successful direct Echo playback test, the optional LAN IP, automatic player discovery and group limitations in full English-first and German documentation.
+- Record successful real-device checks reported for 0.1.1: direct Echo playback, track changes, pause/resume, volume control, screen-off playback and switching between two players. Direct MA Chromecast playback, group playback and on-device in-app updates remain unverified.
 
 ## 0.1.0 — 2026-12-20 — initial release candidate
 

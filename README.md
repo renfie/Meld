@@ -4,7 +4,7 @@
 
 **Meld Connect** is an independent Android fork of [Meld](https://github.com/FrancescoGrazioso/Meld), based on Meld 1.0.3 / Metrolist. It adds a Spotify Connect-like device picker for music selected in Meld: choose a track in the app, then play it on a device managed by Music Assistant, without opening a separate sender app.
 
-**Current version: 0.1.1 — signed release candidate.** The first real-device test confirmed direct music playback on an Amazon Echo selected in Meld Connect's cast menu. Track transitions, playback controls, lock-screen playback, Chromecast playback and device switching still need to be verified in this fork before a stable public release. The signed release is currently an unpublished draft.
+**Current version: 0.1.1 — signed, Echo-tested build.** Real-device testing confirmed direct Echo playback from the cast menu, track changes, pause/resume, volume control, screen-off playback and switching between two players. Direct Music Assistant Chromecast output, group playback and real-device in-app updates remain unverified. See [Releases](https://github.com/renfie/Meld/releases) for publication status.
 
 ## What is different from upstream Meld?
 
@@ -115,8 +115,8 @@ The current integration reuses Meld's temporary HTTP audio proxy on the phone an
 
 Do not expose the phone's audio proxy to the Internet. Device availability, multi-room capabilities and supported outputs are determined by Music Assistant and its respective player providers.
 
-- Confirmed: initial direct Echo playback from the cast picker (0.1.1).
-- Pending: track changes, pause/resume, volume, screen-off playback, direct Music Assistant Chromecast output, device switching and supported groups.
+- Confirmed in real-device testing of 0.1.1: direct Echo playback from the cast picker, track changes, pause/resume, volume adjustment, screen-off playback and switching between two players.
+- Pending: direct Music Assistant Chromecast output (no Chromecast currently available for testing) and group playback.
 - The signed APK build, certificate verification and updater selection tests succeeded. Real-device verification of in-app updates remains pending.
 
 ## Automated builds and release process
