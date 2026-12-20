@@ -18,7 +18,7 @@ The Android application is currently the only target for Music Assistant configu
 
 ## Building the preview
 
-GitHub Actions workflow **Meld Connect Android Preview** builds a debug APK on the `meld-connect` branch. **Meld Connect Signed Android Release** builds a signed APK with the repository's dedicated signing secrets, runs the updater selection tests, verifies its signature and creates an unpublished draft release. The draft must be published only after the APK works on real devices.
+GitHub Actions workflow **Meld Connect Android Preview** builds and uploads a debug APK on the `meld-connect` branch, then runs the updater selection tests. **Meld Connect Signed Android Release** independently builds a signed APK with the repository's dedicated signing secrets, verifies its signature and creates an unpublished draft release. Tests do not block preparation of a private draft candidate if dependency downloads fail; failed tests remain visible in Actions. Publish the draft only after successful updater tests for the same source revision and real-device verification.
 
 The updater checks releases in `renfie/Meld`, accepts only published `meld-connect-vMAJOR.MINOR.PATCH` tags and the `Meld-Connect.apk` asset. The existing digest and package-signature checks remain enabled. The installed release always uses the same signing key; `versionCode` must increase for every Android release.
 

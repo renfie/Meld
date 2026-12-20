@@ -25,16 +25,12 @@ jobs:
         uses: ./.github/actions/prepare-ci-gradle
         with:
           cache-scope: meld-connect-signed
+          cache-read-only: 'true'
           persist-configuration-cache: 'false'
       - name: Setup Android
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
         with:
           packages: platform-tools
-      - name: Verify update channel
-        run: >-
-          ./gradlew :androidApp:testStandardDebugUnitTest
-          --tests 'com.metrolist.android.update.MeldConnectReleaseTest'
-          --no-daemon -Pmetrolist.sourceRevision=
       - name: Build and verify signed APK
         shell: bash
         env:
@@ -54,7 +50,7 @@ jobs:
           export KEY_ALIAS=meld-connect
           export KEY_PASSWORD="$KEYSTORE_PASSWORD"
           expected="$(keytool -exportcert -alias "$KEY_ALIAS" -keystore "$KEYSTORE_PATH" -storepass:env KEYSTORE_PASSWORD | sha256sum | cut -d' ' -f1)"
-          ./gradlew :androidApp:assembleStandardRelease --no-daemon "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Pmetrolist.sourceRevision=
+          ./gradlew :androidApp:assembleStandardRelease --no-daemon --no-configuration-cache --no-scan "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Pmetrolist.sourceRevision=
           mapfile -t apks < <(find androidApp/build/outputs/apk/standard/release -maxdepth 1 -name '*.apk' -type f)
           [[ "${#apks[@]}" -eq 1 ]] || { echo "::error::Expected exactly one universal APK"; exit 1; }
           apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
@@ -82,7 +78,7 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="meld-connect-v$version"
           {
-            echo "Meld Connect $version — initial verification required before publishing."
+            echo "Meld Connect $version — draft candidate; successful updater tests and real-device verification required before publishing."
             echo
             echo "Source: https://github.com/renfie/Meld/tree/$GITHUB_SHA"
             echo "Full changes: https://github.com/renfie/Meld/blob/$GITHUB_SHA/CHANGELOG.md"
