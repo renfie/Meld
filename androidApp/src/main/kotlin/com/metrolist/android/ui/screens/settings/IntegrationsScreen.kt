@@ -23,6 +23,7 @@ import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.screens.rememberDeviceConnectSettingsHost
+import com.metrolist.android.ui.screens.MusicAssistantSetupDialog
 import com.metrolist.android.utils.copyToClipboard
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.openDiscordUrl
@@ -45,6 +46,7 @@ fun IntegrationsScreen(
     val copiedMessage = stringResource(Res.string.copied)
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
+    var showMusicAssistantSetup by remember { mutableStateOf(false) }
     val currentSong by playerConnection?.currentSong?.collectAsState(initial = null) ?: remember { mutableStateOf(null) }
     val duration by playerConnection?.duration?.collectAsState(initial = 0L) ?: remember { mutableLongStateOf(0L) }
     val playbackSpeed by playerConnection?.playbackSpeedFlow?.collectAsState() ?: remember { mutableFloatStateOf(1f) }
@@ -101,6 +103,7 @@ fun IntegrationsScreen(
                         }
                 },
                 deviceConnect = rememberDeviceConnectSettingsHost(),
+                onConfigureMusicAssistant = { showMusicAssistantSetup = true },
                 onOpenListenTogether = onNavigateToListenTogether,
                 onSpotifySignIn = rememberSpotifySignIn(),
                 onOpenUrl = { url -> val _ = runCatching { context.openDiscordUrl(url) } },
@@ -121,4 +124,10 @@ fun IntegrationsScreen(
                 carLightsSettings = carLightsSettings(),
             ),
     )
+    if (showMusicAssistantSetup) {
+        MusicAssistantSetupDialog(
+            onDismiss = { showMusicAssistantSetup = false },
+            onChanged = { showMusicAssistantSetup = false },
+        )
+    }
 }

@@ -1,20 +1,103 @@
 # Meld Connect
 
-Meld Connect is an independent Android fork of [Meld](https://github.com/FrancescoGrazioso/Meld), based on Meld 1.0.3 / Metrolist. It aims to make Music Assistant players selectable directly from Meld's existing cast menu, without a separate Android sender app.
+**Meld Connect** ist ein eigenständiger Android-Fork von [Meld](https://github.com/FrancescoGrazioso/Meld) (Basis: Meld 1.0.3 / Metrolist). Das Ziel ist eine Spotify-Connect-ähnliche Geräteauswahl für die Musik aus Meld: Titel in der App auswählen und direkt auf den in Music Assistant eingerichteten Geräten wiedergeben.
 
-**Version 0.1.0 — initial release candidate, real-device verification pending.** The first implementation reuses Meld's existing per-stream HTTP cast proxy and Music Assistant's authenticated playback API. It does not contain the AriaCast app or rely on Home Assistant. The existing external AriaCast setup is unaffected.
+**Aktueller Entwicklungsstand: 0.1.1 – Release-Kandidat.** Die Music-Assistant-Integration ist implementiert; die Wiedergabe auf echten Geräten, einschließlich Amazon Echo, muss noch bestätigt werden. Noch kein stabiles veröffentlichtes Release.
 
-## Music Assistant
+## Was unterscheidet Meld Connect vom Original?
 
-- Target: Music Assistant 2.11.x.
-- Open the Android player and its cast menu, then select **Music Assistant** to configure the server.
-- Enter a trusted HTTPS origin for the Music Assistant API (not the audio stream port), a long-lived access token, and optionally the LAN IP of the Music Assistant host for audio routing.
-- The integration lists available Music Assistant players using the same cast dialog.
-- The token is stored by Meld's secure settings mechanism; do not commit it, share it or add it to logs.
-- Audio is requested by Music Assistant from Meld's temporary cast proxy on the phone. The phone must remain reachable on the LAN. Do not expose the cast proxy to the Internet.
-- The original app can remain installed. Meld Connect uses its own Android application ID (`com.meld.connect`), a separate signing key and its own GitHub release channel. Debug previews use `com.meld.connect.debug` and cannot update the signed release.
+| Funktion | Original Meld | Meld Connect |
+| --- | --- | --- |
+| Musikauswahl, Bibliothek, bestehende Wiedergabefunktionen | Vorhanden | Übernommen |
+| Native Cast-Verfahren (z. B. Chromecast und DLNA) | Vorhanden | Weiterhin vorhanden |
+| Music Assistant als Wiedergabeziel | Nicht Bestandteil der ursprünglichen Integration | Neue direkte Verbindung zur Music-Assistant-API |
+| In Music Assistant eingerichtete Lautsprecher auswählen | Keine direkte Auswahl über diese Integration | Geräte erscheinen nach einmaliger Einrichtung im Cast-Menü |
+| Separate AriaCast-Sender-App | Für den bisherigen externen Streaming-Umweg erforderlich | Für die neue Integration nicht erforderlich |
+| App-Installation | Original-App | Separate Android-App `com.meld.connect`, parallel installierbar |
+| In-App-Updates | Upstream-Releases | Eigener signierter Update-Kanal in diesem Repository |
 
-The Android application is currently the only target for Music Assistant configuration. Real-device playback, Alexa, Chromecast, track transitions, lock-screen playback and switching between devices must be verified before a stable release. The existing native Meld casting paths remain available.
+Music Assistant verwaltet die Ausgabegeräte, nicht die Musikauswahl in Meld Connect. Home Assistant ist **nicht** erforderlich. Für Echo-Lautsprecher muss die Alexa-Integration in Music Assistant bereits funktionsfähig eingerichtet sein.
+
+## Einrichtung (Android)
+
+### 1. Voraussetzungen
+
+- Music Assistant 2.11.x, mit den gewünschten, aktivierten Wiedergabegeräten.
+- Android-Gerät und Music-Assistant-Server im selben erreichbaren lokalen Netzwerk.
+- Ein HTTPS-Zugang zur Music-Assistant-Weboberfläche mit einem gültigen, vom Android-Gerät als vertrauenswürdig akzeptierten Zertifikat. HTTP und selbstsignierte, nicht vertrauenswürdige Zertifikate werden für die API-Verbindung nicht akzeptiert.
+- Die signierte App `Meld-Connect.apk` aus den [Releases](https://github.com/renfie/Meld/releases). Ein unveröffentlichter Entwurf dient nur zur internen Prüfung; Debug-APK und signierte APK sind unterschiedliche Apps.
+
+### 2. HTTPS-Zugang vorbereiten (einmalig)
+
+Wenn die Music-Assistant-Weboberfläche bereits über eine vertrauenswürdige HTTPS-Adresse erreichbar ist, kann diese verwendet werden.
+
+Andernfalls einen Reverse Proxy einrichten, beispielsweise Nginx Proxy Manager. Beispielwerte (an das eigene Netzwerk anpassen):
+
+| Proxy-Einstellung | Beispiel |
+| --- | --- |
+| Hostname | music-assistant.example.net |
+| Forward Scheme | http |
+| Forward Host | 192.168.1.10 (Music-Assistant-Server) |
+| Forward Port | 8095 (Weboberfläche und API) |
+| WebSocket Support | Aktiviert |
+| TLS | Gültiges Zertifikat für den Hostnamen |
+| Zugriff | Auf das eigene vertrauenswürdige Netz beschränken |
+
+Der Hostname muss vom Smartphone auf den Proxy auflösbar sein. Bei rein internem Zugriff sind lokale DNS-Auflösung und ein gültiges Zertifikat (z. B. per DNS-Challenge) sinnvoll. Keine zusätzliche HTTP-Basic-Authentifizierung für den API-Zugriff einrichten, da dieser einen Bearer-Token verwendet. Der Audio-Streaming-Port 8097 ist **nicht** die API-Adresse und wird nicht als Server-URL in Meld Connect eingetragen. Bestehende Streaming- und Alexa-Proxy-Hosts bleiben unverändert.
+
+### 3. Zugriffstoken in Music Assistant erstellen (einmalig)
+
+1. Die Music-Assistant-Weboberfläche öffnen und anmelden.
+2. **Einstellungen → Profil → Sicherheit** öffnen.
+3. Einen langlebigen Zugriffstoken für Meld Connect erstellen.
+4. Den Token kopieren. Nicht teilen, nicht in Screenshots oder GitHub einfügen. Der Token wird über den vorhandenen geschützten Android-Einstellungsspeicher gespeichert.
+
+Siehe [Music Assistant API](https://www.music-assistant.io/api/).
+
+### 4. Meld Connect verbinden (einmalig)
+
+Ab Version **0.1.1** stehen zwei Wege zur Verfügung:
+
+- **Profil-/Kontomenü → Integrationen → Music Assistant → Music Assistant einrichten** (auch vor Start eines Titels erreichbar).
+- Alternativ im geöffneten Player auf das Cast-Symbol und dann auf **Music Assistant einrichten** tippen.
+
+In Version 0.1.0 war die Einrichtung lediglich im erweiterten Geräte-Dialog des Players vorgesehen; der separate Integrationsmenü-Eintrag fehlt dort.
+
+| Feld in der App | Beispiel / Bedeutung |
+| --- | --- |
+| Music-Assistant-HTTPS-Adresse | `https://music-assistant.example.net` – nur der HTTPS-Ursprung: ohne `/api`, zusätzliche Pfade oder Query-Parameter |
+| Server-LAN-IP (optional) | `192.168.1.10` – interne IP des Music-Assistant-Servers, empfohlen bei Nutzung eines Reverse Proxys |
+| Zugriffstoken | Der in Schritt 3 erzeugte Token |
+
+**Verbinden** antippen. Die App prüft die Verbindung, bevor sie die Einstellungen übernimmt. Über **Music Assistant verwalten** lässt sich die Konfiguration ändern oder entfernen; den Token bei Bedarf zusätzlich in Music Assistant widerrufen.
+
+### 5. Musik auf einem Gerät abspielen
+
+1. Einen Titel in Meld Connect starten.
+2. Das Cast-Symbol im Player antippen (gegebenenfalls lokale Netzwerkberechtigung erteilen; Casting muss in den Wiedergabeeinstellungen aktiviert sein).
+3. Den gewünschten Lautsprecher/Fernseher mit der Kennzeichnung **Music Assistant** auswählen. Ein Fernseher kann zweimal erscheinen: als natives Cast-Gerät und als Music-Assistant-Gerät.
+4. Titelwechsel, Pause/Fortsetzen und Lautstärke prüfen.
+
+Die ursprünglichen Chromecast-/DLNA-Geräte sind weiterhin sichtbar, auch wenn Music Assistant noch nicht eingerichtet wurde. Eine separate AriaCast-App muss für diesen Weg nicht gestartet oder verbunden werden.
+
+### 6. Fehlerbehebung
+
+| Symptom | Was prüfen? |
+| --- | --- |
+| Nur direkt erkannte Fernseher sichtbar | In Version 0.1.1 über Profil → Integrationen → Music Assistant die Verbindung einrichten. |
+| Verbindungsfehler | HTTPS-Adresse im Smartphone-Browser öffnen; gültiges Zertifikat, Erreichbarkeit, API-Port 8095, Token und Proxy-Zugriff prüfen. |
+| Keine Music-Assistant-Geräte | In Music Assistant die Geräte aktivieren und deren Verfügbarkeit prüfen; Cast-Menü erneut öffnen. |
+| Wiedergabe startet nicht | Lokale Netzwerkberechtigung, Erreichbarkeit des Smartphones durch den MA-Server und Funktion des ausgewählten MA-Geräts prüfen. Bei Echo auch den Alexa-Provider/Skill prüfen. |
+
+### Technische Grenzen
+
+Der aktuelle Ansatz nutzt einen temporären HTTP-Audio-Proxy von Meld auf dem Smartphone und steuert Music Assistant über seine authentifizierte REST-API. Das Smartphone muss daher erreichbar bleiben. Music Assistant übernimmt nicht eigenständig den Musikkatalog von Meld; dies ist keine vollständig serverseitig autonome Reproduktion von Spotify Connect. Der Smartphone-Audio-Proxy darf nicht öffentlich erreichbar gemacht werden.
+
+Vor der stabilen Veröffentlichung sind insbesondere Echo- und Chromecast-Wiedergabe, Titelwechsel, Sperrbildschirm, Pause/Fortsetzen, Lautstärke und Gerätewechsel auf echten Geräten zu prüfen.
+
+## English quick start
+
+Meld Connect adds Music Assistant device selection to the Android fork of Meld; existing native casting stays available. Configure a trusted HTTPS origin for the Music Assistant web API (port 8095 behind a local reverse proxy), create a long-lived token in Music Assistant under Settings → Profile → Security, then open the app's account menu → Integrations → Music Assistant → Set up Music Assistant, or use the setup button in the player's cast dialog. Enter the origin, the optional private server LAN IP, and the token. Select a Music Assistant-labelled device in the cast picker. This is a release candidate, not a fully server-side Spotify Connect replacement. No separate AriaCast sender app or Home Assistant is required.
 
 ## Building the preview
 

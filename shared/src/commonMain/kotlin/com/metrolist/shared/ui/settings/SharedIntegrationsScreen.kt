@@ -117,6 +117,7 @@ data class SharedIntegrationsHost(
     val onMessage: (String) -> Unit = {},
     val carLightsSettings: List<SettingsGroupRegistration>? = null,
     val onSpotifySignIn: (() -> Unit)? = null,
+    val onConfigureMusicAssistant: (() -> Unit)? = null,
 )
 
 data class IntegrationPlaybackState(
@@ -784,6 +785,25 @@ private fun buildIntegrationsRegistry(
         }
     }
 
+    host.onConfigureMusicAssistant?.let { configure ->
+        val configured = settings.musicAssistantUrl.isNotBlank() && settings.musicAssistantToken.isNotBlank()
+        builder.page(
+            id = SettingsPageId.MUSIC_ASSISTANT,
+            title = "Music Assistant",
+            subtitle = stringResource(if (configured) Res.string.mass_connect_configured else Res.string.mass_connect_not_configured),
+            icon = MetrolistIcons.Outlined.Cast,
+            tone = SettingsTone.BLUE,
+        ) {
+            group("musicAssistant", "", description = stringResource(Res.string.mass_connect_description)) {
+                action(
+                    id = "musicAssistantConfigure",
+                    title = stringResource(if (configured) Res.string.mass_connect_manage else Res.string.mass_connect_setup),
+                    description = settings.musicAssistantUrl.takeIf { configured },
+                    onClick = configure,
+                )
+            }
+        }
+    }
     val spotifyPage = builder.spotifyPage(host.onSpotifySignIn)
     host.deviceConnect?.let { builder.deviceConnectPage(it) }
     if (remoteApiSupported) {
@@ -836,6 +856,7 @@ private fun buildIntegrationsRegistry(
     builder.rootGroup(
         stringResource(Res.string.integrations),
         *listOfNotNull(
+            SettingsPageId.MUSIC_ASSISTANT.takeIf { host.onConfigureMusicAssistant != null },
             spotifyPage,
             SettingsPageId.DISCORD,
             SettingsPageId.SCROBBLING,

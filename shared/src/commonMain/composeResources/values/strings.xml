@@ -8,8 +8,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">Meld</string>
-    <string name="app_name_debug" translatable="false">Meld Debug</string>
+    <string name="app_name" translatable="false">Meld Connect</string>
+    <string name="app_name_debug" translatable="false">Meld Connect Preview</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 · based on Metrolist</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
@@ -5995,4 +5995,8 @@
     <string name="mass_connect_forget">Remove connection</string>
     <string name="mass_connect_failed">Connection failed. Check HTTPS, server address and access token.</string>
     <string name="mass_connect_checking">Checking connection…</string>
+    <string name="mass_connect_setup">Set up Music Assistant</string>
+    <string name="mass_connect_manage">Manage Music Assistant</string>
+    <string name="mass_connect_configured">Server configured</string>
+    <string name="mass_connect_not_configured">Connect your Music Assistant server</string>
 </resources>

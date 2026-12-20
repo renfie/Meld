@@ -1,5 +1,14 @@
 # Meld Connect changelog
 
+## 0.1.1 — 2026-12-20 — setup and documentation
+
+- Add a dedicated Music Assistant page to Android's Integrations menu, accessible without opening the player.
+- Show a prominent localized setup/manage button in the player device picker, independent of discovery results.
+- Make the setup dialog scrollable, including with the on-screen keyboard open.
+- Use Meld Connect branding in the shared application name to distinguish the fork from the original.
+- Expand the README with a comparison to upstream Meld, detailed HTTPS/reverse-proxy and token setup, daily usage, troubleshooting and technical limitations.
+- Increase the Android version code to 101; preserve the same application ID, signing key and independent updater channel.
+
 ## 0.1.0 — 2026-12-20 — initial release candidate
 
 Base: upstream Meld 1.0.3. Changes in this fork:

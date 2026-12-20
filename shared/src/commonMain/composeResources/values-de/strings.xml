@@ -2473,4 +2473,8 @@
     <string name="mass_connect_forget">Verbindung entfernen</string>
     <string name="mass_connect_failed">Verbindung fehlgeschlagen. Prüfe HTTPS, Serveradresse und Zugriffstoken.</string>
     <string name="mass_connect_checking">Verbindung wird geprüft…</string>
+    <string name="mass_connect_setup">Music Assistant einrichten</string>
+    <string name="mass_connect_manage">Music Assistant verwalten</string>
+    <string name="mass_connect_configured">Server eingerichtet</string>
+    <string name="mass_connect_not_configured">Music-Assistant-Server verbinden</string>
 </resources>

@@ -11,7 +11,10 @@ package com.metrolist.android.ui.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.AlertDialog
@@ -33,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.metrolist.android.R
 import com.metrolist.shared.cast.MusicAssistantApi
 import kotlinx.coroutines.CancellationException
@@ -122,14 +126,14 @@ fun PlayerDeviceConnectSheet(
             onChanged = {
                 configureMusicAssistant = false
                 playerConnection?.stopCastDiscovery()
-                playerConnection?.startCastDiscovery()
+                if (Settings.shared.castEnabled) playerConnection?.startCastDiscovery()
             },
         )
     }
 }
 
 @Composable
-private fun MusicAssistantSetupDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
+internal fun MusicAssistantSetupDialog(onDismiss: () -> Unit, onChanged: () -> Unit) {
     val scope = rememberCoroutineScope()
     var url by remember { mutableStateOf(Settings.shared.musicAssistantUrl) }
     var host by remember { mutableStateOf(Settings.shared.musicAssistantStreamHost) }
@@ -140,7 +144,10 @@ private fun MusicAssistantSetupDialog(onDismiss: () -> Unit, onChanged: () -> Un
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text("Music Assistant") },
         text = {
-            Column {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(stringResource(R.string.mass_connect_description))
                 OutlinedTextField(
                     value = url, onValueChange = { url = it; failed = false },

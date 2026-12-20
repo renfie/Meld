@@ -59,6 +59,8 @@ import com.metrolist.shared.generated.resources.device_connect_grant_permission
 import com.metrolist.shared.generated.resources.device_connect_pair_hint
 import com.metrolist.shared.generated.resources.disconnect_cast
 import com.metrolist.shared.generated.resources.listen_together_connected
+import com.metrolist.shared.generated.resources.mass_connect_setup
+import com.metrolist.shared.generated.resources.mass_connect_manage
 import com.metrolist.shared.generated.resources.no_compatible_devices
 import com.metrolist.shared.generated.resources.no_device_connected
 import com.metrolist.shared.generated.resources.no_device_found
@@ -104,8 +106,10 @@ fun ConnectedDevicesContent(
             title = stringResource(Res.string.connected_devices),
             actions = { SheetCloseButton(onClick = onClose, modifier = closeButtonModifier) },
         )
-        if (onConfigureMusicAssistant != null && Settings.shared.castEnabled) {
-            TextButton(onClick = onConfigureMusicAssistant) { Text("Music Assistant") }
+        if (onConfigureMusicAssistant != null) {
+            Button(onClick = onConfigureMusicAssistant, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(if (Settings.shared.musicAssistantToken.isBlank()) Res.string.mass_connect_setup else Res.string.mass_connect_manage))
+            }
         }
         if (empty) {
             Column(
