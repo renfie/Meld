@@ -2465,4 +2465,12 @@
     <string name="auto_download_playlist_additions_desc">Lade neue und fehlende Titel aus den von dir heruntergeladenen Playlisten automatisch herunter.</string>
     <string name="recognition_resolving_youtube">Auf YouTube Music gefunden…</string>
     <string name="app_icon_palestine">Palästina</string>
+    <string name="mass_connect_description">Verbinde Music Assistant einmalig, um seine Geräte im Cast-Menü anzuzeigen. Nutze eine vertrauenswürdige HTTPS-Adresse und einen Zugriffstoken aus deinem Music-Assistant-Profil.</string>
+    <string name="mass_connect_url">Music-Assistant-HTTPS-Adresse</string>
+    <string name="mass_connect_host">Server-LAN-IP (optional)</string>
+    <string name="mass_connect_token">Zugriffstoken</string>
+    <string name="mass_connect_save">Verbinden</string>
+    <string name="mass_connect_forget">Verbindung entfernen</string>
+    <string name="mass_connect_failed">Verbindung fehlgeschlagen. Prüfe HTTPS, Serveradresse und Zugriffstoken.</string>
+    <string name="mass_connect_checking">Verbindung wird geprüft…</string>
 </resources>

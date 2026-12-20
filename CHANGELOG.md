@@ -10,6 +10,7 @@ Base: upstream Meld 1.0.3. Changes in this fork:
 - Prototype native MA casting with Meld's existing audio proxy, finite-track playback, playback controls and queue ownership checks.
 - Separate Android application ID and disable upstream release updater to avoid installing an unrelated update.
 - Add a branch-specific Android preview build workflow.
+- Fix the first CI build by moving connection strings to the shared catalog used by Android.
 - Preserve upstream license and attribution.
 
 **Validation pending:** build, real-device routing, playback and regression tests; not a stable release. No claim of working Echo playback in this fork yet. Existing AriaCast remains an independent fallback.
