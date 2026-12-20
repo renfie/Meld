@@ -282,14 +282,14 @@ android {
         applicationId = "com.meld.connect"
         minSdk = 24
         targetSdk = 37
-        versionCode = 41
+        versionCode = 100
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
 
         buildConfigField("Long", "DISCORD_APP_ID", "1577777194028114022L")
-        buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+        buildConfigField("Boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
@@ -345,12 +345,14 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".benchmark"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
             isDebuggable = false
             isProfileable = true
             matchingFallbacks += "release"
         }
         debug {
             applicationIdSuffix = ".debug"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
             manifestPlaceholders["appLabel"] = "Meld Connect (Preview)"
         }
     }
