@@ -16,6 +16,4 @@ Base: upstream Meld 1.0.3. Changes in this fork:
 - Fix the first CI build by moving connection strings to the shared catalog used by Android.
 - Preserve upstream license and attribution.
 
-**Validation:** initial debug APK compiled successfully; signed build, updater tests and real-device routing/playback remain pending. Updater test execution is currently blocked by Maven Central HTTP 429 responses when downloading test dependencies. Not a stable release yet. No claim of working Echo playback in this fork yet. Existing AriaCast remains an independent fallback.
-
 See [upstream changelog](docs/changelog.md) for inherited changes.
