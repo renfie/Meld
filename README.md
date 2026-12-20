@@ -4,7 +4,7 @@
 
 **Meld Connect** is an independent Android fork of [Meld](https://github.com/FrancescoGrazioso/Meld), based on Meld 1.0.3 / Metrolist. It adds a Spotify Connect-like device picker for music selected in Meld: choose a track in the app, then play it on a device managed by Music Assistant, without opening a separate sender app.
 
-**Current version: 0.1.1 — signed, Echo-tested build.** Real-device testing confirmed direct Echo playback from the cast menu, track changes, pause/resume, volume control, screen-off playback and switching between two players. Direct Music Assistant Chromecast output, group playback and real-device in-app updates remain unverified. See [Releases](https://github.com/renfie/Meld/releases) for publication status.
+**Current version: 0.1.1 — signed, Echo- and Chromecast-tested build.** Real-device testing confirmed direct Echo and Chromecast playback via Music Assistant from the cast menu, track changes, pause/resume, volume control, screen-off playback and switching between two players. Group playback and real-device in-app updates remain unverified. See [Releases](https://github.com/renfie/Meld/releases) for publication status.
 
 ## What is different from upstream Meld?
 
@@ -115,8 +115,8 @@ The current integration reuses Meld's temporary HTTP audio proxy on the phone an
 
 Do not expose the phone's audio proxy to the Internet. Device availability, multi-room capabilities and supported outputs are determined by Music Assistant and its respective player providers.
 
-- Confirmed in real-device testing of 0.1.1: direct Echo playback from the cast picker, track changes, pause/resume, volume adjustment, screen-off playback and switching between two players.
-- Pending: direct Music Assistant Chromecast output (no Chromecast currently available for testing) and group playback.
+- Confirmed in real-device testing of 0.1.1: direct Echo and Chromecast playback via Music Assistant from the cast picker, track changes, pause/resume, volume adjustment, screen-off playback and switching between two players.
+- Pending: group playback.
 - The signed APK build, certificate verification and updater selection tests succeeded. Real-device verification of in-app updates remains pending.
 
 ## Automated builds and release process

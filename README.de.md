@@ -4,7 +4,7 @@
 
 **Meld Connect** ist ein eigenständiger Android-Fork von [Meld](https://github.com/FrancescoGrazioso/Meld) (Basis: Meld 1.0.3 / Metrolist). Das Ziel ist eine Spotify-Connect-ähnliche Geräteauswahl für die Musik aus Meld: Titel in der App auswählen und direkt auf den in Music Assistant eingerichteten Geräten wiedergeben.
 
-**Aktueller Entwicklungsstand: 0.1.1 – signierte, mit Echo getestete Version.** Im Praxistest wurden die direkte Echo-Wiedergabe aus dem Cast-Menü, Titelwechsel, Pause/Fortsetzen, Lautstärkeregelung, Wiedergabe bei ausgeschaltetem Bildschirm und der Wechsel zwischen zwei Wiedergabegeräten bestätigt. Die direkte Chromecast-Wiedergabe über Music Assistant, Gruppenwiedergabe und praktische In-App-Updates sind noch nicht geprüft. Den Veröffentlichungsstatus findest du unter [Releases](https://github.com/renfie/Meld/releases).
+**Aktueller Entwicklungsstand: 0.1.1 – signierte, mit Echo und Chromecast getestete Version.** Im Praxistest wurden die direkte Echo- und Chromecast-Wiedergabe über Music Assistant aus dem Cast-Menü, Titelwechsel, Pause/Fortsetzen, Lautstärkeregelung, Wiedergabe bei ausgeschaltetem Bildschirm und der Wechsel zwischen zwei Wiedergabegeräten bestätigt. Gruppenwiedergabe und praktische In-App-Updates sind noch nicht geprüft. Den Veröffentlichungsstatus findest du unter [Releases](https://github.com/renfie/Meld/releases).
 
 ## Was unterscheidet Meld Connect vom Original?
 
@@ -113,7 +113,7 @@ Der [Alexa-Provider](https://www.music-assistant.io/player-support/alexa/) unter
 
 Der aktuelle Ansatz nutzt einen temporären HTTP-Audio-Proxy von Meld auf dem Smartphone und steuert Music Assistant über seine authentifizierte REST-API. Das Smartphone muss daher erreichbar bleiben. Music Assistant übernimmt nicht eigenständig den Musikkatalog von Meld; dies ist keine vollständig serverseitig autonome Reproduktion von Spotify Connect. Der Smartphone-Audio-Proxy darf nicht öffentlich erreichbar gemacht werden.
 
-Bestätigt im Praxistest mit Version 0.1.1: direkte Echo-Wiedergabe aus dem Cast-Menü, Titelwechsel, Pause/Fortsetzen, Lautstärke, Wiedergabe bei ausgeschaltetem Bildschirm und Wechsel zwischen zwei Wiedergabegeräten. Offen: direkte MA-Chromecast-Wiedergabe (derzeit nicht testbar) und Gruppenwiedergabe. Der signierte APK-Build, die Zertifikatsprüfung und die automatisierten Update-Kanal-Tests waren erfolgreich; der praktische In-App-Update-Test steht noch aus.
+Bestätigt im Praxistest mit Version 0.1.1: direkte Echo- und Chromecast-Wiedergabe über Music Assistant aus dem Cast-Menü, Titelwechsel, Pause/Fortsetzen, Lautstärke, Wiedergabe bei ausgeschaltetem Bildschirm und Wechsel zwischen zwei Wiedergabegeräten. Offen: Gruppenwiedergabe. Der signierte APK-Build, die Zertifikatsprüfung und die automatisierten Update-Kanal-Tests waren erfolgreich; der praktische In-App-Update-Test steht noch aus.
 
 ## Automatische APK-Erstellung und Releases
 
