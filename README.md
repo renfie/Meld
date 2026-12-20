@@ -1,120 +1,148 @@
 # Meld Connect
 
-**Meld Connect** ist ein eigenständiger Android-Fork von [Meld](https://github.com/FrancescoGrazioso/Meld) (Basis: Meld 1.0.3 / Metrolist). Das Ziel ist eine Spotify-Connect-ähnliche Geräteauswahl für die Musik aus Meld: Titel in der App auswählen und direkt auf den in Music Assistant eingerichteten Geräten wiedergeben.
+[Deutsche Dokumentation](README.de.md) · [Releases](https://github.com/renfie/Meld/releases) · [Changelog](CHANGELOG.md)
 
-**Aktueller Entwicklungsstand: 0.1.1 – Release-Kandidat.** Die Music-Assistant-Integration ist implementiert; die Wiedergabe auf echten Geräten, einschließlich Amazon Echo, muss noch bestätigt werden. Noch kein stabiles veröffentlichtes Release.
+**Meld Connect** is an independent Android fork of [Meld](https://github.com/FrancescoGrazioso/Meld), based on Meld 1.0.3 / Metrolist. It adds a Spotify Connect-like device picker for music selected in Meld: choose a track in the app, then play it on a device managed by Music Assistant, without opening a separate sender app.
 
-## Was unterscheidet Meld Connect vom Original?
+**Current version: 0.1.1 — signed release candidate.** The first real-device test confirmed direct music playback on an Amazon Echo selected in Meld Connect's cast menu. Track transitions, playback controls, lock-screen playback, Chromecast playback and device switching still need to be verified in this fork before a stable public release. The signed release is currently an unpublished draft.
 
-| Funktion | Original Meld | Meld Connect |
+## What is different from upstream Meld?
+
+| Feature | Original Meld | Meld Connect |
 | --- | --- | --- |
-| Musikauswahl, Bibliothek, bestehende Wiedergabefunktionen | Vorhanden | Übernommen |
-| Native Cast-Verfahren (z. B. Chromecast und DLNA) | Vorhanden | Weiterhin vorhanden |
-| Music Assistant als Wiedergabeziel | Nicht Bestandteil der ursprünglichen Integration | Neue direkte Verbindung zur Music-Assistant-API |
-| In Music Assistant eingerichtete Lautsprecher auswählen | Keine direkte Auswahl über diese Integration | Geräte erscheinen nach einmaliger Einrichtung im Cast-Menü |
-| Separate AriaCast-Sender-App | Für den bisherigen externen Streaming-Umweg erforderlich | Für die neue Integration nicht erforderlich |
-| App-Installation | Original-App | Separate Android-App `com.meld.connect`, parallel installierbar |
-| In-App-Updates | Upstream-Releases | Eigener signierter Update-Kanal in diesem Repository |
+| Music selection, library and existing playback features | Available | Preserved |
+| Native casting, e.g. Chromecast and DLNA | Available | Preserved |
+| Music Assistant as an output | No direct integration of this kind | Direct connection to the Music Assistant API |
+| Select speakers managed by Music Assistant | Not through this integration | Available players appear in the cast picker after one-time setup |
+| Sender app for the previous external AriaCast workaround | Required for that workaround | Not required for the new integration |
+| Android installation | Original application | Separate application ID: `com.meld.connect`; both apps can coexist |
+| In-app updates | Upstream release channel | Independent, signed release channel in this repository |
 
-Music Assistant verwaltet die Ausgabegeräte, nicht die Musikauswahl in Meld Connect. Home Assistant ist **nicht** erforderlich. Für Echo-Lautsprecher muss die Alexa-Integration in Music Assistant bereits funktionsfähig eingerichtet sein.
+Music Assistant handles output devices; music is still selected in Meld Connect. **Home Assistant is not required.** For Echo speakers, the Alexa player provider and its skill must already be configured and working in Music Assistant.
 
-## Einrichtung (Android)
+## Setup on Android
 
-### 1. Voraussetzungen
+### 1. Requirements
 
-- Music Assistant 2.11.x, mit den gewünschten, aktivierten Wiedergabegeräten.
-- Android-Gerät und Music-Assistant-Server im selben erreichbaren lokalen Netzwerk.
-- Ein HTTPS-Zugang zur Music-Assistant-Weboberfläche mit einem gültigen, vom Android-Gerät als vertrauenswürdig akzeptierten Zertifikat. HTTP und selbstsignierte, nicht vertrauenswürdige Zertifikate werden für die API-Verbindung nicht akzeptiert.
-- Die signierte App `Meld-Connect.apk` aus den [Releases](https://github.com/renfie/Meld/releases). Ein unveröffentlichter Entwurf dient nur zur internen Prüfung; Debug-APK und signierte APK sind unterschiedliche Apps.
+- Music Assistant 2.11.x, with the intended output devices enabled.
+- An Android phone and Music Assistant server that can reach each other on the local network.
+- A trusted HTTPS origin for the Music Assistant web interface and API. The certificate must be valid and trusted by Android. Plain HTTP and untrusted self-signed certificates are not accepted for the authenticated API connection.
+- The signed `Meld-Connect.apk` from [Releases](https://github.com/renfie/Meld/releases). Unpublished drafts are for internal testing. The debug preview has a different application ID and cannot upgrade the signed app.
 
-### 2. HTTPS-Zugang vorbereiten (einmalig)
+### 2. Prepare HTTPS access (one time)
 
-Wenn die Music-Assistant-Weboberfläche bereits über eine vertrauenswürdige HTTPS-Adresse erreichbar ist, kann diese verwendet werden.
+If the Music Assistant web interface already has a trusted HTTPS address, reuse that.
 
-Andernfalls einen Reverse Proxy einrichten, beispielsweise Nginx Proxy Manager. Beispielwerte (an das eigene Netzwerk anpassen):
+Otherwise configure a reverse proxy, such as Nginx Proxy Manager. The values below are examples; replace the hostname and address with your own.
 
-| Proxy-Einstellung | Beispiel |
+| Proxy setting | Example |
 | --- | --- |
 | Hostname | music-assistant.example.net |
-| Forward Scheme | http |
-| Forward Host | 192.168.1.10 (Music-Assistant-Server) |
-| Forward Port | 8095 (Weboberfläche und API) |
-| WebSocket Support | Aktiviert |
-| TLS | Gültiges Zertifikat für den Hostnamen |
-| Zugriff | Auf das eigene vertrauenswürdige Netz beschränken |
+| Forward scheme | http |
+| Forward host | 192.168.1.10 (Music Assistant server) |
+| Forward port | 8095 (web interface and API) |
+| WebSocket support | Enabled |
+| TLS | Valid certificate for the hostname |
+| Access | Restrict to your trusted local network |
 
-Der Hostname muss vom Smartphone auf den Proxy auflösbar sein. Bei rein internem Zugriff sind lokale DNS-Auflösung und ein gültiges Zertifikat (z. B. per DNS-Challenge) sinnvoll. Keine zusätzliche HTTP-Basic-Authentifizierung für den API-Zugriff einrichten, da dieser einen Bearer-Token verwendet. Der Audio-Streaming-Port 8097 ist **nicht** die API-Adresse und wird nicht als Server-URL in Meld Connect eingetragen. Bestehende Streaming- und Alexa-Proxy-Hosts bleiben unverändert.
+The hostname must resolve to the proxy from the phone. For LAN-only access, local DNS and a trusted certificate (for example one issued using a DNS challenge) are useful. Do not configure additional HTTP Basic authentication for this API connection: it uses a Bearer access token. Port 8097 is used for audio streaming, **not** for the API origin in Meld Connect. Existing Alexa-skill and audio-stream proxy hosts can stay unchanged.
 
-### 3. Zugriffstoken in Music Assistant erstellen (einmalig)
+### 3. Create an access token (one time)
 
-1. Die Music-Assistant-Weboberfläche öffnen und anmelden.
-2. **Einstellungen → Profil → Sicherheit** öffnen.
-3. Einen langlebigen Zugriffstoken für Meld Connect erstellen.
-4. Den Token kopieren. Nicht teilen, nicht in Screenshots oder GitHub einfügen. Der Token wird über den vorhandenen geschützten Android-Einstellungsspeicher gespeichert.
+1. Sign in to the Music Assistant web interface.
+2. Open **Settings → Profile → Security**.
+3. Create a long-lived access token for Meld Connect.
+4. Copy the token to the app. Never share it, commit it, or include it in screenshots or logs. On Android it is handled by the existing secure settings mechanism.
 
-Siehe [Music Assistant API](https://www.music-assistant.io/api/).
+See the official [Music Assistant API documentation](https://www.music-assistant.io/api/).
 
-### 4. Meld Connect verbinden (einmalig)
+### 4. Connect Meld Connect (one time)
 
-Ab Version **0.1.1** stehen zwei Wege zur Verfügung:
+Version **0.1.1** offers two entry points:
 
-- **Profil-/Kontomenü → Integrationen → Music Assistant → Music Assistant einrichten** (auch vor Start eines Titels erreichbar).
-- Alternativ im geöffneten Player auf das Cast-Symbol und dann auf **Music Assistant einrichten** tippen.
+- **Account/profile menu → Integrations → Music Assistant → Set up Music Assistant**. No music needs to be playing.
+- In the player, tap the cast icon and choose **Set up Music Assistant**.
 
-In Version 0.1.0 war die Einrichtung lediglich im erweiterten Geräte-Dialog des Players vorgesehen; der separate Integrationsmenü-Eintrag fehlt dort.
+Version 0.1.0 only offered the setup in the extended player device dialog.
 
-| Feld in der App | Beispiel / Bedeutung |
+| App field | Example / meaning |
 | --- | --- |
-| Music-Assistant-HTTPS-Adresse | `https://music-assistant.example.net` – nur der HTTPS-Ursprung: ohne `/api`, zusätzliche Pfade oder Query-Parameter |
-| Server-LAN-IP (optional) | `192.168.1.10` – interne IP des Music-Assistant-Servers, empfohlen bei Nutzung eines Reverse Proxys |
-| Zugriffstoken | Der in Schritt 3 erzeugte Token |
+| Music Assistant HTTPS address | `https://music-assistant.example.net` — only the HTTPS origin; omit `/api`, other paths and query parameters |
+| Server LAN IP (optional) | `192.168.1.10` — the Music Assistant server's actual private IP address; recommended behind a reverse proxy |
+| Access token | The token created in step 3 |
 
-**Verbinden** antippen. Die App prüft die Verbindung, bevor sie die Einstellungen übernimmt. Über **Music Assistant verwalten** lässt sich die Konfiguration ändern oder entfernen; den Token bei Bedarf zusätzlich in Music Assistant widerrufen.
+Tap **Connect**. The app checks the API connection before saving it. Use **Manage Music Assistant** to change or remove the configuration. Revoke the token in Music Assistant if it is no longer needed.
 
-### 5. Musik auf einem Gerät abspielen
+#### Why is the optional LAN IP useful?
 
-1. Einen Titel in Meld Connect starten.
-2. Das Cast-Symbol im Player antippen (gegebenenfalls lokale Netzwerkberechtigung erteilen; Casting muss in den Wiedergabeeinstellungen aktiviert sein).
-3. Den gewünschten Lautsprecher/Fernseher mit der Kennzeichnung **Music Assistant** auswählen. Ein Fernseher kann zweimal erscheinen: als natives Cast-Gerät und als Music-Assistant-Gerät.
-4. Titelwechsel, Pause/Fortsetzen und Lautstärke prüfen.
+The HTTPS address is used for authenticated control requests and device discovery. The LAN IP has a separate purpose: the phone chooses the local network interface for its temporary audio proxy based on the Music Assistant server's address, so that the server can retrieve the music from the phone.
 
-Die ursprünglichen Chromecast-/DLNA-Geräte sind weiterhin sichtbar, auch wenn Music Assistant noch nicht eingerichtet wurde. Eine separate AriaCast-App muss für diesen Weg nicht gestartet oder verbunden werden.
+A hostname may resolve to a reverse proxy or a public-facing address instead of the actual Music Assistant host. Entering the server's private IP helps select the right local route. This is the IP of the Music Assistant server, **not** the Echo, Chromecast or reverse proxy. The field can be left blank when the HTTPS hostname already resolves appropriately and playback works. Setting it does not change the HTTPS API URL or bypass certificate verification.
 
-### 6. Fehlerbehebung
+### 5. Play music
 
-| Symptom | Was prüfen? |
+1. Start a track in Meld Connect.
+2. Tap the player's cast icon. Grant local-network access if Android asks for it; casting must be enabled in the playback settings.
+3. Select the intended speaker or television labelled **Music Assistant**. A TV can appear twice: once as a native cast device and once as a Music Assistant player.
+4. Use the existing playback controls. Verify track transitions, pause/resume and volume for your devices.
+
+The original Chromecast/DLNA devices remain available even before Music Assistant is configured. No separate AriaCast sender app needs to be opened or connected for the new playback path.
+
+### 6. Add new devices and groups
+
+Meld Connect does not require each Music Assistant player to be added individually. While the cast picker is open, it refreshes the available Music Assistant player list about every ten seconds (plus network response time).
+
+- If the appropriate provider in Music Assistant automatically discovers a new compatible device and that device is enabled and available, it should appear automatically in Meld Connect.
+- If a provider (such as Alexa or a new type of speaker) is not set up, first configure it in Music Assistant. An unavailable or disabled player will not be listed.
+- Native Chromecast/DLNA discovery in Meld Connect remains independent of Music Assistant.
+- A group registered by Music Assistant as an available playback-capable player should also appear as a separate output; group creation and management stay in Music Assistant.
+
+The [Alexa player provider](https://www.music-assistant.io/player-support/alexa/) currently does not support true synchronized Alexa multi-room playback. Do not assume that native Echo groups will appear. Music Assistant's [Universal Groups](https://www.music-assistant.io/faq/groups/) may allow mixed or otherwise non-synchronizable players to play the same audio, but this is not guaranteed to be synchronized or reliable with Echo devices. Group playback in Meld Connect has not yet been verified.
+
+### 7. Troubleshooting
+
+| Symptom | What to check |
 | --- | --- |
-| Nur direkt erkannte Fernseher sichtbar | In Version 0.1.1 über Profil → Integrationen → Music Assistant die Verbindung einrichten. |
-| Verbindungsfehler | HTTPS-Adresse im Smartphone-Browser öffnen; gültiges Zertifikat, Erreichbarkeit, API-Port 8095, Token und Proxy-Zugriff prüfen. |
-| Keine Music-Assistant-Geräte | In Music Assistant die Geräte aktivieren und deren Verfügbarkeit prüfen; Cast-Menü erneut öffnen. |
-| Wiedergabe startet nicht | Lokale Netzwerkberechtigung, Erreichbarkeit des Smartphones durch den MA-Server und Funktion des ausgewählten MA-Geräts prüfen. Bei Echo auch den Alexa-Provider/Skill prüfen. |
+| Only directly discovered TVs appear | In 0.1.1, open Account → Integrations → Music Assistant and complete setup. |
+| Connection fails | Open the HTTPS address in the phone's browser. Check DNS, certificate, reachability, API port 8095, token and proxy access. |
+| No Music Assistant players | Ensure the correct provider is configured and the players are enabled and available in Music Assistant; reopen the cast menu. |
+| New device missing | Check whether it is visible in Music Assistant first. Wait for the next refresh or reopen the picker. |
+| Playback fails after selecting a device | Check the optional server LAN IP, local-network permission, whether Music Assistant can reach the phone and whether the selected player works within Music Assistant. For Echo also check the Alexa provider and skill. |
 
-### Technische Grenzen
+## Technical limitations and testing
 
-Der aktuelle Ansatz nutzt einen temporären HTTP-Audio-Proxy von Meld auf dem Smartphone und steuert Music Assistant über seine authentifizierte REST-API. Das Smartphone muss daher erreichbar bleiben. Music Assistant übernimmt nicht eigenständig den Musikkatalog von Meld; dies ist keine vollständig serverseitig autonome Reproduktion von Spotify Connect. Der Smartphone-Audio-Proxy darf nicht öffentlich erreichbar gemacht werden.
+The current integration reuses Meld's temporary HTTP audio proxy on the phone and controls Music Assistant via its authenticated REST API. The phone must remain reachable by the server; Music Assistant does not independently acquire Meld's music catalogue. This is not a fully server-side autonomous replacement for Spotify Connect.
 
-Vor der stabilen Veröffentlichung sind insbesondere Echo- und Chromecast-Wiedergabe, Titelwechsel, Sperrbildschirm, Pause/Fortsetzen, Lautstärke und Gerätewechsel auf echten Geräten zu prüfen.
+Do not expose the phone's audio proxy to the Internet. Device availability, multi-room capabilities and supported outputs are determined by Music Assistant and its respective player providers.
 
-## English quick start
+- Confirmed: initial direct Echo playback from the cast picker (0.1.1).
+- Pending: track changes, pause/resume, volume, screen-off playback, direct Music Assistant Chromecast output, device switching and supported groups.
+- The signed APK build, certificate verification and updater selection tests succeeded. Real-device verification of in-app updates remains pending.
 
-Meld Connect adds Music Assistant device selection to the Android fork of Meld; existing native casting stays available. Configure a trusted HTTPS origin for the Music Assistant web API (port 8095 behind a local reverse proxy), create a long-lived token in Music Assistant under Settings → Profile → Security, then open the app's account menu → Integrations → Music Assistant → Set up Music Assistant, or use the setup button in the player's cast dialog. Enter the origin, the optional private server LAN IP, and the token. Select a Music Assistant-labelled device in the cast picker. This is a release candidate, not a fully server-side Spotify Connect replacement. No separate AriaCast sender app or Home Assistant is required.
+## Automated builds and release process
 
-## Automatische APK-Erstellung und Releases / Build & release workflow
+GitHub Actions workflow **Meld Connect Android Preview** builds and uploads a debug APK on the `meld-connect` branch, then runs the updater selection tests.
 
-Bei einer neuen Versionsnummer genügt der Push auf `meld-connect`. Nach erfolgreichem Preview-Build samt Update-Test wird automatisch eine signierte APK als neuer **unveröffentlichter Release-Entwurf** erstellt. Existiert für diese oder eine neuere Version bereits ein Entwurf oder Release, wird die Signierung übersprungen. Die Freigabe über **Publish release** bleibt manuell. Ein erneuter Versuch der Signierung ist bei Bedarf über Actions möglich.
+After a successful preview, **Meld Connect Signed Android Release** starts automatically for the trusted branch. It pins the exact tested source revision and checks whether the version is newer than every existing Meld Connect release and draft. If that version (or a newer one) already exists, expensive release compilation and signing are skipped.
 
-GitHub Actions workflow **Meld Connect Android Preview** builds and uploads a debug APK on the `meld-connect` branch, then runs the updater selection tests. **Meld Connect Signed Android Release** starts automatically after a successful Preview run on the trusted `meld-connect` branch. It checks the exact tested commit and only continues for a version newer than all existing Meld Connect drafts and releases; a documentation or code change at the same version does not create another APK. It builds an unsigned release APK in a secret-free job, then signs it in a separate job with the repository's dedicated signing secrets, verifies the exact certificate using Android's APK verification library, and creates an unpublished draft release. If signing fails, only the failed signing job needs to be retried while the intermediate artifact still exists. A failed preview does not trigger signing. Publish the draft manually only after real-device verification. No workflow publishes a release automatically.
+For a new version, an unsigned release APK is built without secrets. A separate job signs it with the dedicated key, verifies the exact certificate using Android's APK verification library, produces the SHA-256 checksum and creates an **unpublished draft release**. If signing fails, only that job needs to be retried while the intermediate artifact remains available. A failed preview cannot trigger signing. Publication via **Publish release** is manual, after real-device verification.
 
-The updater checks releases in `renfie/Meld`, accepts only published `meld-connect-vMAJOR.MINOR.PATCH` tags and the `Meld-Connect.apk` asset. The existing digest and package-signature checks remain enabled. The installed release always uses the same signing key; `versionCode` must increase for every Android release.
+The Android updater checks releases in `renfie/Meld`. It only accepts published `meld-connect-vMAJOR.MINOR.PATCH` tags and the `Meld-Connect.apk` asset; digest and package-signature checks remain enabled. The installed version must always use the same signing key, and Android `versionCode` must increase for every APK release.
 
-Signing setup: maintain an offline backup of the PKCS#12 keystore (alias `meld-connect`). Add the repository Actions secrets `MELD_CONNECT_KEYSTORE_B64` (base64 keystore) and `MELD_CONNECT_SIGNING_PASSWORD` (same store/key password). Never commit the keystore or password. For each version bump, update `appVersion`, `versionCode`, README and changelog; push to `meld-connect` and let the Preview and signing workflows run automatically. Manual dispatch remains available for a successfully tested current branch revision that has not yet been released.
+### Signing and versioning
 
-## Development and updates
+- Keep an offline backup of the dedicated PKCS#12 keystore (alias `meld-connect`).
+- Repository Actions secrets: `MELD_CONNECT_KEYSTORE_B64` (base64 keystore) and `MELD_CONNECT_SIGNING_PASSWORD` (store/key password). Never commit the keystore or password.
+- For a new version, update `appVersion`, `versionCode`, both READMEs and [CHANGELOG.md](CHANGELOG.md). Push to `meld-connect`; preview and signing run automatically.
+- Manual signing dispatch remains available for a successfully tested current branch revision that has not already been released.
 
-- `main`: keep as an upstream reference.
-- `meld-connect`: project changes and eventual releases.
-- Merge reviewed upstream changes into the development branch, resolve conflicts and run tests before releasing. Do not reset the development branch to upstream.
-- Update this README and [CHANGELOG.md](CHANGELOG.md) for every Meld Connect release.
+## Maintaining the fork and upstream updates
+
+- `main`: keep as the upstream reference.
+- `meld-connect`: independent development and release branch (default branch of this fork).
+- When upstream moves ahead, inspect its commits first. Integrate useful changes by merging the updated upstream reference into the development branch, resolving conflicts and testing. Do not reset or force-sync the development branch to upstream.
+- A GitHub ahead/behind indicator is normal for a fork: it does not mean the fork is broken. Pure metadata changes can be deferred; review functional upstream changes deliberately.
+- Keep the existing application ID, release channel, signing key, README and changelog up to date.
 
 ## Credits and license
 

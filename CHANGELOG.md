@@ -9,6 +9,7 @@
 - Expand the README with a comparison to upstream Meld, detailed HTTPS/reverse-proxy and token setup, daily usage, troubleshooting and technical limitations.
 - Increase the Android version code to 101; preserve the same application ID, signing key and independent updater channel.
 - Automatically prepare a signed draft after a successful preview for a new version on the trusted development branch; verify and pin the tested revision, skip existing or older release versions, and keep publication manual.
+- Document the first successful direct Echo playback test, the optional LAN IP, automatic player discovery and group limitations in full English-first and German documentation.
 
 ## 0.1.0 — 2026-12-20 — initial release candidate
 
