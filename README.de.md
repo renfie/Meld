@@ -134,6 +134,8 @@ Der integrierte Android-Updater akzeptiert nur veröffentlichte Releases in `ren
 
 ## Weiterentwicklung und Upstream-Abgleich
 
+Die übernommenen Workflows **Warm minimal FFmpeg cache** und **Spotify GQL hash check** laufen auf `meld-connect` nur noch bei manuellem Start. Der Desktop-Cache ist für den Android-Build nicht erforderlich, und die App bezieht die Spotify-Hash-Datei bei Bedarf weiterhin vom Originalprojekt. Die ursprünglichen CI-, Tester- und Release-Workflows bleiben erhalten; sie reagieren nicht auf gewöhnliche Pushes auf `meld-connect` (sie nutzen die Upstream-Branch-/Tag-Auslöser). Bei Upstream-Übernahmen die manuellen Auslöser des Forks beibehalten. Preview und signierter Meld-Connect-Release bleiben unverändert.
+
 - `main`: Referenz zum Originalprojekt.
 - `meld-connect`: eigener Entwicklungs- und Release-Branch (Standardbranch des Forks).
 - Neue Upstream-Commits zunächst prüfen. Sinnvolle Änderungen aus Upstream in den eigenen Entwicklungsbranch mergen, Konflikte lösen und testen. Den Entwicklungsbranch nicht auf das Original zurücksetzen oder per Force-Sync überschreiben.

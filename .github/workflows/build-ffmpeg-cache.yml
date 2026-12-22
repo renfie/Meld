@@ -1,16 +1,9 @@
 name: Warm minimal FFmpeg cache
 
+# Meld Connect targets Android. Keep this upstream desktop-cache job available
+# for explicit maintenance, but never schedule it automatically in this branch.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - scripts/ffmpeg/**
-      - scripts/desktop-native-image/verify_linux_audio.py
-      - .github/actions/desktop-ffmpeg/**
-      - .github/workflows/build-ffmpeg-cache.yml
-  schedule:
-    - cron: '17 3 * * 2'
 
 permissions:
   contents: read

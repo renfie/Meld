@@ -138,6 +138,8 @@ The Android updater checks releases in `renfie/Meld`. It only accepts published 
 
 ## Maintaining the fork and upstream updates
 
+The inherited **Warm minimal FFmpeg cache** and **Spotify GQL hash check** workflows are manual-only on `meld-connect`. Desktop cache warming is unnecessary for the Android build, and the app still reads the upstream Spotify hash registry when needed. The upstream CI, tester and release workflows are retained for reference; they do not respond to ordinary `meld-connect` pushes (they use upstream branch/tag triggers). Preserve the fork's manual-only settings when integrating upstream updates. The Meld Connect preview and signed-release workflows remain unchanged.
+
 - `main`: keep as the upstream reference.
 - `meld-connect`: independent development and release branch (default branch of this fork).
 - When upstream moves ahead, inspect its commits first. Integrate useful changes by merging the updated upstream reference into the development branch, resolving conflicts and testing. Do not reset or force-sync the development branch to upstream.

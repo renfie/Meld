@@ -1,5 +1,9 @@
 # Meld Connect changelog
 
+## Unreleased — repository maintenance
+
+- Make the inherited desktop FFmpeg cache and Spotify hash check manual-only on `meld-connect` to prevent unnecessary scheduled runs and redundant automatic metadata commits. Keep upstream runtime hash lookup, Android preview, signing and release automation unchanged.
+
 ## 0.1.1 — 2026-12-20 — setup and documentation
 
 - Add a dedicated Music Assistant page to Android's Integrations menu, accessible without opening the player.
